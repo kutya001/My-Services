@@ -243,7 +243,6 @@
     "sendBtn": "Send Request",
     "sending": "Sending...",
     "success": "Message sent! I'll get back to you soon.",
-    "error": "Send error. Please try again.",
     "previewNotice": "This is a preview: the message isn't sent anywhere.",
     "afterFormText": "Usually, the first step is a short task discussion to quickly understand where the main problem is and what solution format works best.",
     "channels": [
@@ -259,7 +258,8 @@
     "btn": "Discuss Your Task"
   },
   "footer": {
-    "copyright": "© {year} Kutman Omuraliev. Business Analyst."
+    "copyright": "© {year} Kutman Omuraliev. Business Analyst.",
+    "visits": "This site collects visit statistics, including IP address"
   },
   "cases": {
     "tag": "Cases",

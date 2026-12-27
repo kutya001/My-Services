@@ -17,7 +17,8 @@ import SectionHeader from './shared/SectionHeader';
 import { Reveal, RevealGroup, scatter } from './shared/Reveal';
 import StickyWhatsApp from './components/StickyWhatsApp';
 import Logo from './shared/Logo';
-import { startVisitTracking, sendContactForm } from './tracking';
+import { LeadError, LeadTrap, useLeadForm } from './shared/LeadForm';
+import { sendLead, setVisitLang, startVisitTracking } from './tracking';
 import { initAnonymousAnalytics } from './shared/analytics';
 import {
   IS_PREVIEW, LINKS, SITE_URLS, getInitialLang, syncLangToUrl, storage, loc, fill, yearVars,
@@ -116,12 +117,12 @@ export default function App() {
   const years = useMemo(() => yearVars(career, lang), [career, lang]);
 
   // Форма
-  const [formData, setFormData] = useState({ name: '', contact: '', message: '' });
-  const [formStatus, setFormStatus] = useState(null);
+  const { form, setForm, status, error, onSubmit, field } = useLeadForm(sendLead);
   const [mvpTip, setMvpTip] = useState(false);
 
   useEffect(() => {
     storage.set('site_lang', lang);
+    setVisitLang(lang);
     syncLangToUrl(lang);
     document.documentElement.lang = lang === 'kg' ? 'ky' : lang;
     document.title = D.meta.title;
@@ -143,11 +144,10 @@ export default function App() {
     if (l !== lang) withViewTransition(() => setLang(l));
   };
 
-  // Статистика визитов (без IP) и анонимный счётчик, если подключён
+  // Статистика визитов и анонимный счётчик, если подключён
   useEffect(() => {
-    const stop = startVisitTracking();
+    startVisitTracking();
     initAnonymousAnalytics();
-    return stop;
   }, []);
 
   // Опыт работы — с сайта резюме, чтобы новую должность хватило добавить в одном месте
@@ -169,27 +169,13 @@ export default function App() {
     return career.remote ? `${SITE_URLS.resume}${p}` : `${BASE}${p}`;
   }, [career.remote]);
 
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
-    if (IS_PREVIEW) {
-      setFormStatus('preview');
-      setTimeout(() => setFormStatus(null), 5000);
-      return;
-    }
-    setFormStatus('sending');
-    const ok = await sendContactForm(formData);
-    setFormStatus(ok ? 'success' : 'error');
-    if (ok) setFormData({ name: '', contact: '', message: '' });
-    setTimeout(() => setFormStatus(null), 5000);
-  };
-
   const scrollTo = (id) => {
     setMobileNav(false);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const discussQuiz = (message) => {
-    setFormData((f) => ({ ...f, message }));
+    setForm((f) => ({ ...f, message }));
     scrollTo('contact');
     setTimeout(() => document.getElementById('cf-name')?.focus({ preventScroll: true }), 700);
   };
@@ -329,7 +315,7 @@ export default function App() {
                 <button type="button" onClick={() => setAboutModal(true)} className="text-blue-400 hover:text-blue-300 text-sm font-semibold flex items-center gap-2 transition-colors">
                   {D.about.detailsBtn} <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
                 </button>
-                <a href={SITE_URLS.resume} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300 text-sm font-semibold flex items-center gap-2 transition-colors">
+                <a href={SITE_URLS.resume} target="_blank" rel="noopener" className="text-blue-400 hover:text-blue-300 text-sm font-semibold flex items-center gap-2 transition-colors">
                   <i className="fa-solid fa-file-lines text-xs" aria-hidden="true" /> {D.about.resumeBtn}
                   <i className="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true" />
                 </a>
@@ -548,43 +534,41 @@ export default function App() {
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             <Reveal variant="left">
               <h3 className="text-lg font-bold mb-4">{D.contact.formTitle}</h3>
-              <form onSubmit={handleFormSubmit} className="space-y-3">
+              <form onSubmit={onSubmit} className="space-y-3">
                 <label className="sr-only" htmlFor="cf-name">{D.contact.namePlaceholder}</label>
-                <input id="cf-name" type="text" required autoComplete="name" value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                <input {...field('name')} type="text" required autoComplete="name"
                   placeholder={D.contact.namePlaceholder}
                   className="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-700 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors text-sm" />
                 <label className="sr-only" htmlFor="cf-contact">{D.contact.contactPlaceholder}</label>
-                <input id="cf-contact" type="text" required value={formData.contact}
-                  onChange={(e) => setFormData({ ...formData, contact: e.target.value })}
+                <input {...field('contact')} type="text" required
                   placeholder={D.contact.contactPlaceholder}
                   className="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-700 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors text-sm" />
                 <label className="sr-only" htmlFor="cf-message">{D.contact.messagePlaceholder}</label>
-                <textarea id="cf-message" required rows={4} value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                <textarea {...field('message')} required rows={4}
                   placeholder={D.contact.messagePlaceholder}
                   className="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-700 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors resize-none text-sm" />
-                <button type="submit" disabled={formStatus === 'sending'}
+                <LeadTrap />
+                <button type="submit" disabled={status === 'sending'}
                   className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 disabled:opacity-50 text-white font-bold text-sm transition-all flex items-center justify-center gap-2">
                   <i className="fas fa-paper-plane" aria-hidden="true" />
-                  {formStatus === 'sending' ? D.contact.sending : D.contact.sendBtn}
+                  {status === 'sending' ? D.contact.sending : D.contact.sendBtn}
                 </button>
               </form>
 
               <div aria-live="polite">
-                {formStatus === 'success' && (
+                {status === 'success' && (
                   <div className="mt-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 flex items-center gap-3 animate-modal-in">
                     <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0"><i className="fa-solid fa-check text-emerald-400" aria-hidden="true" /></div>
                     <p className="text-emerald-300 text-sm">{D.contact.success}</p>
                   </div>
                 )}
-                {formStatus === 'error' && (
-                  <div className="mt-4 bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-center gap-3 animate-modal-in">
+                {status === 'error' && (
+                  <div className="mt-4 bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-start gap-3 animate-modal-in">
                     <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0"><i className="fa-solid fa-xmark text-red-400" aria-hidden="true" /></div>
-                    <p className="text-red-300 text-sm">{D.contact.error}</p>
+                    <LeadError error={error} form={form} lang={lang} />
                   </div>
                 )}
-                {formStatus === 'preview' && (
+                {status === 'preview' && (
                   <div className="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-amber-300 text-sm animate-modal-in">{D.contact.previewNotice}</div>
                 )}
               </div>
@@ -630,7 +614,7 @@ export default function App() {
             KO
           </button>
           <div className="flex justify-center flex-wrap gap-x-5 gap-y-2 text-sm mb-3">
-            <a href={SITE_URLS.resume} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-blue-400 transition-colors">{D.nav.resume}</a>
+            <a href={SITE_URLS.resume} target="_blank" rel="noopener" className="text-slate-400 hover:text-blue-400 transition-colors">{D.nav.resume}</a>
             <a href={LINKS.github} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-blue-400 transition-colors">
               <i className="fa-brands fa-github mr-1.5" aria-hidden="true" />GitHub
             </a>
@@ -641,6 +625,7 @@ export default function App() {
             )}
           </div>
           <p className="text-slate-500 text-sm">{fill(D.footer.copyright, years)}</p>
+          <p className="text-slate-500 text-xs mt-2 text-balance print:hidden">{D.footer.visits}</p>
         </div>
       </footer>
 

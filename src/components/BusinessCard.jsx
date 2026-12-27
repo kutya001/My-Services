@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { IS_PREVIEW, PERSON, SITE_URLS, buildVCard, downloadFile, loc } from '../shared/site';
+import { trackAct } from '../tracking';
 
 const QR_URL = `${SITE_URLS.services}?src=qr`;
 
@@ -21,6 +22,7 @@ export default function BusinessCard({ t, lang }) {
 
   const saveContact = () => {
     if (IS_PREVIEW) { setNote(t.previewNote); return; }
+    trackAct('contact');
     downloadFile(`${fileBase}.vcf`, buildVCard({ lang, title: t.role, url: SITE_URLS.services }), 'text/vcard;charset=utf-8');
   };
 

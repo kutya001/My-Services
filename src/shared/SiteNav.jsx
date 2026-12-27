@@ -50,7 +50,7 @@ export function LangSwitch({ label, lang, onLang }) {
 }
 
 /**
- * links: [{ id, label }] — разделы страницы; external: [{ href, label }] — внешние ссылки;
+ * links: [{ id, label }] — разделы страницы; external: [{ href, label }] — ссылки на второй сайт (без noreferrer: ему видно, откуда пришли);
  * action: { label, icon, onClick } — кнопка справа от ссылок (например PDF);
  * desktopCount — сколько ссылок показывать на широком экране (остальные — в меню).
  */
@@ -91,7 +91,7 @@ export default function SiteNav({ brand, brandHref, links, external = [], action
             <a key={l.id} href={`#${l.id}`} className="nav-link hover:text-blue-400 transition-colors">{l.label}</a>
           ))}
           {external.map((x) => (
-            <a key={x.href} href={x.href} target="_blank" rel="noopener noreferrer" className="nav-link hover:text-blue-400 transition-colors inline-flex items-center gap-1.5">
+            <a key={x.href} href={x.href} target="_blank" rel="noopener" className="nav-link hover:text-blue-400 transition-colors inline-flex items-center gap-1.5">
               {x.label}
               <i className="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true" />
             </a>
@@ -133,7 +133,7 @@ export default function SiteNav({ brand, brandHref, links, external = [], action
               </a>
             ))}
             {external.map((x) => (
-              <a key={x.href} href={x.href} target="_blank" rel="noopener noreferrer" className="text-slate-300 hover:text-blue-400 py-2.5 text-sm font-medium transition-colors">
+              <a key={x.href} href={x.href} target="_blank" rel="noopener" className="text-slate-300 hover:text-blue-400 py-2.5 text-sm font-medium transition-colors">
                 {x.label} <i className="fa-solid fa-arrow-up-right-from-square text-[10px] ml-1" aria-hidden="true" />
               </a>
             ))}

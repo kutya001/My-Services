@@ -343,6 +343,34 @@ html[data-site-theme="warm"] .site button[class*="from-blue-6"],
 html[data-site-theme="warm"] .site a[class*="from-blue-6"],
 html[data-site-theme="warm"] .site .rounded-full[class*="bg-gradient-to-br"] { color: #ffffff !important; }
 
+/* ═══════════════ Учёт визитов и форма заявки ═══════════════ */
+.visit-note {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 200;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  background: #1e293b;
+  color: #ffffff;
+  font-size: 0.875rem;
+  text-align: center;
+  box-shadow: 0 10px 25px rgb(0 0 0 / 0.3);
+}
+.visit-note:empty { visibility: hidden; }
+.lead-trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* ═══════════════ Меньше движения и печать ═══════════════ */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -356,5 +384,6 @@ html[data-site-theme="warm"] .site .rounded-full[class*="bg-gradient-to-br"] { c
   .mf-step::before { transform: none !important; }
 }
 @media print {
+  .visit-note { display: none; }
   .reveal, .rv-item { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
